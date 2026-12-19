@@ -478,6 +478,19 @@ do
     local passed16 = simulate_request(rw, "GET", "/search?q=normal-search-term", "/search", {}, "q=normal-search-term")
     assert(passed16 == true, "clean query parameter should pass")
 
+    -- 7. Catch-all block_patterns (?i)^/.*$ with explicit allow_patterns alternation
+    local rw_catchall = routewarden.new({
+        enabled = true,
+        enable_default_patterns = false,
+        enable_default_allow_patterns = false,
+        allow_patterns = { "(?i)^/(favicon\\.ico|manifest\\.json)$" },
+        block_patterns = { "(?i)^/.*$" }
+    })
+    assert(simulate_request(rw_catchall, "GET", "/favicon.ico") == true, "/favicon.ico should be allowed over catch-all block_patterns")
+    assert(simulate_request(rw_catchall, "GET", "/manifest.json") == true, "/manifest.json should be allowed over catch-all block_patterns")
+    assert(simulate_request(rw_catchall, "GET", "/FAVICON.ICO") == true, "/FAVICON.ICO should be allowed case-insensitively")
+    assert(simulate_request(rw_catchall, "GET", "/index.html") == false, "/index.html should be blocked by catch-all block_patterns")
+
     print("  ✓ Comprehensive BlockPatterns and AllowPatterns verification matrix passed")
 end
 
