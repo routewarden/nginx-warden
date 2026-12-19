@@ -2,7 +2,7 @@
 -- Proof-of-Work (powChallenge) generation, verification, and solver page
 
 local _M = {
-    _VERSION = "1.8.0",
+    _VERSION = "1.8.1",
     DEFAULT_DIFFICULTY = 16,
     DEFAULT_TIMEOUT_SECONDS = 300,
     DEFAULT_SECRET = "routewarden-pow-challenge-seed-secret"
