@@ -2,7 +2,7 @@
 -- Deterministic edge robots.txt dynamic honeypot token derivation and injection
 
 local _M = {
-    _VERSION = "1.8.0",
+    _VERSION = "1.8.1",
     DEFAULT_SECRET = "routewarden-default-robots-trap-seed"
 }
 

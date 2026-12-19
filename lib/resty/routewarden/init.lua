@@ -10,7 +10,7 @@ local logger = require("resty.routewarden.logger")
 local robots_honeypot = require("resty.routewarden.robots_honeypot")
 
 local _M = {
-    _VERSION = "1.8.0"
+    _VERSION = "1.8.1"
 }
 
 -- Check if ngx.re is available (OpenResty PCRE engine)
@@ -79,6 +79,20 @@ local function compile_regex(pattern)
                 end)
                 if ok and res ~= nil then
                     return true
+                end
+
+                -- 2b. Expand simple alternation group (a|b|c) into individual Lua pattern checks
+                local prefix, alt_body, suffix = string.match(lua_escaped, "^(.-)%(([^()]+|[^()]+)%)(.*)$")
+                if alt_body and string.find(alt_body, "|", 1, true) then
+                    for branch in string.gmatch(alt_body, "[^|]+") do
+                        local expanded = prefix .. branch .. suffix
+                        local ok_b, res_b = pcall(function()
+                            return string.find(lower_target, expanded)
+                        end)
+                        if ok_b and res_b ~= nil then
+                            return true
+                        end
+                    end
                 end
 
                 local pat_no_slash = string.gsub(pat, "\\", "")
